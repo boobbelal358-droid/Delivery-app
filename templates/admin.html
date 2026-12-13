@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة الإدارة 👑</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    .admin-header { background: #1a1d27; padding: 20px; text-align: center; border-bottom: 2px solid #ff3b30; }
+    .card-merchant { background: var(--card-bg); border: 1px solid var(--border-color); padding: 20px; border-radius: 16px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
+    .btn-approve { background: #10b981; color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3); }
+    .btn-approve:hover { background: #059669; }
+  </style>
+</head>
+<body>
+  <div class="admin-header">
+    <h1 style="color: #fff;">👑 لوحة الإدارة العليا</h1>
+    <p style="color: var(--text-muted);">مرحباً بك يا مدير النظام</p>
+    <a href="/merchant/logout" class="btn-back" style="text-decoration:none; margin-top:10px; display:inline-block;">تسجيل خروج</a>
+  </div>
+
+  <main class="container" style="padding-top: 30px;">
+    <h2 style="color: var(--primary); margin-bottom: 20px;">طلبات انضمام التجار الجدد:</h2>
+    
+    <div id="pendingList">
+      {% if pending %}
+        {% for user in pending %}
+        <div class="card-merchant" id="user-{{ user.id }}">
+          <div>
+            <h3 style="color: #fff;">{{ user.store.name }}</h3>
+            <p style="color: var(--text-muted); font-size: 14px;">اسم المستخدم: {{ user.username }}</p>
+          </div>
+          <button class="btn-approve" onclick="approve({{ user.id }})">✅ موافقة وتفعيل</button>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <div class="icon">🎉</div>
+          <p>لا توجد طلبات جديدة حالياً.</p>
+        </div>
+      {% endif %}
+    </div>
+  </main>
+
+  <script>
+    async function approve(id) {
+      if(!confirm('هل أنت متأكد من الموافقة على هذا التاجر؟')) return;
+      
+      const res = await fetch(`/api/admin/approve/${id}`, { method: 'POST' });
+      const data = await res.json();
+      
+      if(data.status === 'success') {
+        alert('تم تفعيل الحساب بنجاح!');
+        document.getElementById(`user-${id}`).remove();
+      }
+    }
+  </script>
+</body>
+</html>

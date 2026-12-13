@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>دليفري بلس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <!-- ربط تطبيق الويب PWA -->
+  <link rel="manifest" href="/static/manifest.json">
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <div class="logo"><span class="logo-icon">🛵</span><span class="logo-text">دليفري بلس</span></div>
+      <div class="search-box">
+        <input type="text" placeholder="ابحث عن مطعم، صيدلية، منتج..." id="searchInput">
+        <span class="search-icon">🔍</span>
+      </div>
+      <button class="cart-btn" id="cartBtn">🛒 <span class="cart-badge" id="cartBadge">0</span></button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-content">
+      <h1>كل اللي محتاجه <span class="gradient-text">في مكان واحد</span></h1>
+      <p>اطلب من أقرب المتاجر والمطاعم والصيدليات - توصيل سريع لباب البيت</p>
+      <div class="hero-stats">
+        <div><strong>+500</strong><span>متجر</span></div>
+        <div><strong>30 دقيقة</strong><span>متوسط التوصيل</span></div>
+        <div><strong>4.9⭐</strong><span>تقييم العملاء</span></div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- قسم الأقسام الرئيسية -->
+    <h2 class="section-title" id="mainTitle">تصفح الأقسام</h2>
+    <div id="categories" class="grid categories-grid"></div>
+
+    <!-- قسم المتاجر (يظهر عند اختيار قسم) -->
+    <div id="storesSection" style="display:none">
+      <h2 class="section-title" id="storesTitle"></h2>
+      <button class="btn-back" onclick="goBack()">← رجوع للأقسام</button>
+      <div id="stores" class="grid stores-grid"></div>
+    </div>
+
+    <!-- قسم المنتجات (يظهر عند اختيار متجر) -->
+    <div id="productsSection" style="display:none">
+      <h2 class="section-title" id="productsTitle"></h2>
+      <button class="btn-back" onclick="goBackToStores()">← رجوع للمتاجر</button>
+      
+      <!-- أزرار التصنيف (قطاعي / جملة) تظهر فقط في السوبر ماركت -->
+      <div id="productTabs" style="display:none; justify-content: center; gap: 10px; margin-bottom: 20px;">
+          <button class="btn-tab active" onclick="filterProducts('retail', this)">🛒 قطاعي</button>
+          <button class="btn-tab" onclick="filterProducts('wholesale', this)">📦 جملة</button>
+      </div>
+
+      <div id="products" class="grid products-grid"></div>
+    </div>
+  </main>
+
+  <!-- طبقة سوداء شفافة -->
+  <div class="overlay" id="overlay" onclick="closeAll()"></div>
+
+  <!-- سلة التسوق الجانبية -->
+  <aside class="cart-drawer" id="cartDrawer">
+    <div class="drawer-header">
+      <h2>🛒 سلة التسوق</h2>
+      <button class="close-btn" onclick="closeAll()">✕</button>
+    </div>
+    <div class="drawer-body" id="cartItems"></div>
+    <div class="drawer-footer">
+      <div class="total-row"><span>الإجمالي</span><strong id="cartTotal">0 ج.م</strong></div>
+      <button class="btn-primary btn-lg btn-block" onclick="openCheckout()">متابعة الطلب →</button>
+    </div>
+  </aside>
+
+  <!-- نافذة إتمام الطلب -->
+  <div class="modal" id="checkoutModal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeAll()">✕</button>
+      <h2>إتمام الطلب</h2>
+      <div class="form-group"><label>الاسم</label>
+        <input type="text" id="custName" placeholder="اسمك الكريم"></div>
+      <div class="form-group"><label>رقم الهاتف</label>
+        <input type="tel" id="custPhone" placeholder="01xxxxxxxxx" maxlength="11"></div>
+      <div class="form-group"><label>العنوان</label>
+        <textarea id="custAddress" placeholder="اكتب عنوانك بالتفصيل"></textarea></div>
+      <button class="btn-location" onclick="getMyLocation()">📍 استخدم موقعي الحالي</button>
+      <div id="locationStatus" class="location-status"></div>
+      
+      <div class="form-group"><label>طريقة الدفع</label>
+        <div class="payment-options">
+          <label class="payment-card">
+            <input type="radio" name="payment" value="cash" checked>
+            <span class="payment-icon">💵</span><span>كاش عند الاستلام</span>
+          </label>
+          <label class="payment-card">
+            <input type="radio" name="payment" value="card">
+            <span class="payment-icon">💳</span><span>بطاقة فيزا</span>
+          </label>
+        </div>
+      </div>
+      
+      <div id="cardForm" style="display:none">
+        <div class="form-group"><label>رقم البطاقة</label>
+          <input type="text" id="cardNumber" placeholder="XXXX XXXX XXXX XXXX" maxlength="19"></div>
+        <div class="row-2">
+          <div class="form-group"><label>تاريخ الانتهاء</label>
+            <input type="text" id="cardExpiry" placeholder="MM/YY" maxlength="5"></div>
+          <div class="form-group"><label>CVV</label>
+            <input type="text" id="cardCvv" placeholder="123" maxlength="3"></div>
+        </div>
+      </div>
+      <button class="btn-primary btn-lg btn-block" onclick="placeOrder()">تأكيد الطلب ✓</button>
+    </div>
+  </div>
+
+  <!-- نافذة تتبع الطلب -->
+  <div class="modal" id="trackingModal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeAll()">✕</button>
+      <h2>🛵 تتبع طلبك</h2>
+      <div class="order-status" id="orderStatus"></div>
+      <div id="map" class="map"></div>
+      <div class="tracking-info" id="trackingInfo"></div>
+    </div>
+  </div>
+
+  <!-- السكربتات -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/static/js/app.js"></script>
+  
+  <!-- تفعيل الـ PWA (العمل بدون إنترنت) -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/static/sw.js')
+          .then(reg => console.log('✅ Service Worker Ready!'))
+          .catch(err => console.log('❌ Service Worker Error', err));
+      });
+    }
+  </script>
+</body>
+</html>

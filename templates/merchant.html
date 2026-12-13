@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة تحكم التاجر 🏪</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    .merchant-header { background: #1a1d27; padding: 20px; text-align: center; border-bottom: 2px solid var(--primary); }
+    .dashboard-section { display: none; margin-top: 30px; }
+    .card-form { background: var(--card-bg); padding: 20px; border-radius: 16px; border: 1px solid var(--border-color); margin-bottom: 30px; }
+    .input-row { display: flex; gap: 15px; margin-bottom: 15px; }
+    .input-row input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-color); color: #fff; font-family: inherit; }
+  </style>
+</head>
+<body>
+  <div class="merchant-header">
+    <h1 style="color: #fff; font-size: 28px;">🏪 لوحة تحكم التاجر</h1>
+    <p style="color: var(--text-muted); margin-top: 5px;">إدارة المنتجات والطلبات</p>
+  </div>
+
+  <main class="container" style="padding-top: 20px; padding-bottom: 50px;">
+    
+    <!-- شاشة تسجيل الدخول (اختيار المتجر) -->
+    <div id="loginSection" style="max-width: 400px; margin: 50px auto; text-align: center;">
+      <h2 style="margin-bottom: 20px; color: #fff;">اختر متجرك للدخول</h2>
+      <select id="storeSelect" class="form-group" style="width: 100%; padding: 15px; border-radius: 12px; background: var(--card-bg); color: #fff; border: 1px solid var(--primary); font-size: 16px; margin-bottom: 20px;">
+        <option value="">جاري التحميل...</option>
+      </select>
+      <button class="btn-primary btn-block" onclick="login()">دخول للوحة التحكم</button>
+    </div>
+
+    <!-- لوحة التحكم (تظهر بعد الدخول) -->
+    <div id="dashboardSection" class="dashboard-section">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2 style="color: var(--primary);">مرحباً، <span id="storeNameDisplay"></span></h2>
+        <button class="btn-back" onclick="logout()">تسجيل خروج</button>
+      </div>
+
+      <!-- إضافة منتج -->
+      <div class="card-form">
+        <h3 style="color: #fff; margin-bottom: 15px;">➕ إضافة منتج جديد</h3>
+        <div class="input-row">
+          <input type="text" id="prodName" placeholder="اسم المنتج (مثال: بيتزا مشكل)">
+          <input type="number" id="prodPrice" placeholder="السعر (ج.م)">
+        </div>
+        <button class="btn-primary" style="width: 100%;" onclick="addProduct()">نشر المنتج للمتجر</button>
+      </div>
+
+      <!-- الطلبات -->
+      <h2 style="color: #fff; margin-bottom: 15px;">📦 الطلبات الحالية</h2>
+      <div id="merchantOrders" class="grid stores-grid">
+        <!-- الطلبات هتظهر هنا -->
+      </div>
+    </div>
+
+  </main>
+
+  <script src="/static/js/merchant.js"></script>
+</body>
+</html>
